@@ -15,7 +15,17 @@ SELECT name FROM artist
 WHERE TRIM(name) NOT LIKE '% %';
 
 SELECT title FROM track
-WHERE title ILIKE '%мой%' OR title ILIKE '%my%';
+WHERE title ILIKE 'мой %'
+OR title ILIKE '% мой'
+OR title ILIKE '% мой %'
+OR title ILIKE 'мой'
+OR title ILIKE 'my %'
+OR title ILIKE '% my'
+OR title ILIKE '% my %'
+OR title ILIKE 'my';
+
+SELECT title FROM track
+WHERE string_to_array(LOWER(title), ' ') && ARRAY['мой', 'my'];
 
 
 -- Task 3 --
@@ -50,11 +60,9 @@ WHERE a.name = 'Luna';
 -- Task 4 --
 SELECT al.title FROM album al
 JOIN artist_album aa ON al.id = aa.album_id
-JOIN artist a ON aa.artist_id = a.id
-JOIN artist_genre ag ON a.id = ag.artist_id
-JOIN genre g ON ag.genre_id = g.id
-GROUP BY al.id, al.title 
-HAVING COUNT(DISTINCT g.id) > 1;
+JOIN artist_genre ag ON aa.artist_id = ag.artist_id
+GROUP BY al.id, al.title, ag.artist_id  
+HAVING COUNT(DISTINCT ag.genre_id) > 1;
 
 SELECT t.title FROM track t 
 LEFT JOIN collection_track ct ON t.id = ct.track_id
